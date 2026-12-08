@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wet van Archimedes — Fysica 3e graad</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #dbe3ec;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #334155;
+      --text-soft: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --fz: #dc2626;
+      --fa: #2563eb;
+      --fnet: #7c3aed;
+      --ft: #16a34a;
+      --fn: #ea580c;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Wiskundige typografie in HTML */
+    sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+      bottom: -0.24em;
+      font-style: normal;
+      font-weight: 600;
+    }
+
+    sup {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+      top: -0.38em;
+      font-style: normal;
+    }
+
+    .math-var {
+      font-style: italic;
+      font-family: "Times New Roman", Georgia, Cambria, serif;
+      font-weight: 700;
+    }
+
+    /* Vectorpijltje boven symbool (enkel voor vectorvergelijkingen) */
+    .vec {
+      display: inline-block;
+      position: relative;
+      font-style: italic;
+      font-family: "Times New Roman", Georgia, Cambria, serif;
+      font-weight: 700;
+      padding-top: 0.28em;
+      line-height: 1;
+    }
+
+    .vec::before {
+      content: "";
+      position: absolute;
+      left: 0.02em;
+      right: -0.08em;
+      top: 0.02em;
+      height: 0.36em;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 10' preserveAspectRatio='none'%3E%3Cpath d='M1 5 H21 M16 1.5 L22 5 L16 8.5' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+      pointer-events: none;
+    }
+
+    /* Viewport-locked hoofdcontainer */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* Compacte header */
+    header {
+      flex: 0 0 auto;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.55rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: var(--shadow-sm);
+      z-index: 10;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-alt);
+      border-color: #94a3b8;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    /* 3 panelen naast elkaar, strikt binnen viewport */
+    main {
+      flex: 1 1 0;
+      min-height: 0;
+      overflow: hidden;
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .card {
+      height: 100%;
+      min-height: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-left {
+      flex: 0 0 335px;
+      min-width: 290px;
+    }
+
+    .panel-center {
+      flex: 1 1 0;
+      min-width: 320px;
+    }
+
+    .panel-right {
+      flex: 0 0 300px;
+      min-width: 260px;
+    }
+
+    .card-header {
+      flex: 0 0 auto;
+      padding: 0.6rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .scale-pill {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Paneel 1: eigen verticale scrollbar */
+    .sidepanel-scroll {
+      flex: 1 1 0;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .sidepanel-scroll::-webkit-scrollbar {
+      width: 9px;
+    }
+
+    .sidepanel-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-left: 1px solid var(--border);
+    }
+
+    .sidepanel-scroll::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 999px;
+      border: 2px solid #f1f5f9;
+    }
+
+    .sidepanel-scroll::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+
+    .section-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .choice-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.4rem;
+    }
+
+    .choice-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4rem;
+    }
+
+    .choice-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.55rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+    }
+
+    .choice-btn:hover {
+      background: var(--surface-alt);
+      border-color: #94a3b8;
+    }
+
+    .choice-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .choice-btn .c-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .choice-btn .c-sub {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(15, 23, 42, 0.25);
+      flex-shrink: 0;
+    }
+
+    /* Sliders */
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+      gap: 0.25rem 0.5rem;
+    }
+
+    .slider-header label {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .slider-val {
+      font-weight: 700;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 7px;
+    }
+
+    .quick-btns {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.35rem;
+      margin-top: 0.2rem;
+    }
+
+    .quick-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.4rem 0.25rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .quick-btn:hover {
+      background: #e2e8f0;
+    }
+
+    /* Meetwaarden */
+    .values-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .val-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      gap: 0.5rem;
+    }
+
+    .val-label {
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .val-num {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 0.42rem;
+      vertical-align: middle;
+    }
+
+    .val-num {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .val-row.fz .val-num, .val-row.fz .math-var { color: var(--fz); }
+    .val-row.fa .val-num, .val-row.fa .math-var { color: var(--fa); }
+    .val-row.fnet .val-num, .val-row.fnet .math-var { color: var(--fnet); }
+    .val-row.ft .val-num, .val-row.ft .math-var { color: var(--ft); }
+    .val-row.fn .val-num, .val-row.fn .math-var { color: var(--fn); }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0.15rem 0;
+    }
+
+    /* Canvas wrappers: absoluut gecontroleerd, geen meergroeien */
+    .canvas-wrap {
+      flex: 1 1 0;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    .fbd-wrap {
+      flex: 1 1 0;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* FBD samenvatting onderaan paneel 3 */
+    .fbd-footer {
+      flex: 0 0 auto;
+      padding: 0.65rem 0.85rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 0 0.65rem;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-badge.float {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+
+    .status-badge.bottom {
+      background: #fff7ed;
+      color: #9a3412;
+      border-color: #fed7aa;
+    }
+
+    .fbd-eq {
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      padding: 0.35rem 0.5rem;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .fbd-mags {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.35rem;
+      text-align: center;
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fbd-mag-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.3rem 0.25rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Theorie Modaal Venster */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+
+    .modal-dialog {
+      width: min(620px, 92vw);
+      max-height: 85vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 24px 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      border: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .modal-close {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover {
+      background: #e2e8f0;
+    }
+
+    .modal-body {
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+      line-height: 1.55;
+    }
+
+    .formula-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .case-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .case-card h3 {
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+
+    .formula-line {
+      background: var(--primary-soft);
+      border: 1px solid #dbeafe;
+      border-radius: 6px;
+      padding: 0.45rem 0.75rem;
+      color: var(--text);
+      font-weight: 600;
+      margin-top: 0.15rem;
+    }
+
+    /* Responsief op compactere schermen */
+    @media (max-width: 1100px) {
+      main {
+        padding: 8px;
+        gap: 8px;
+      }
+      .panel-left {
+        flex: 0 0 295px;
+      }
+      .panel-right {
+        flex: 0 0 265px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <h1>Wet van Archimedes</h1>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary" id="btnTheory">Theorie</button>
+        <button class="btn" id="btnFullscreen">Volledig scherm</button>
+        <button class="btn" id="btnReset">Reset</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- PANEEL 1: LINKS -->
+      <section class="card panel-left">
+        <div class="card-header">
+          <span class="card-title">Bediening &amp; Meetwaarden</span>
+        </div>
+        <div class="sidepanel-scroll">
+          <div>
+            <div class="section-label">1. Vloeistof</div>
+            <div class="choice-grid-2" id="liquidChoices"></div>
+          </div>
+
+          <div>
+            <div class="section-label">2. Materiaal blok</div>
+            <div class="choice-grid-3" id="materialChoices"></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="sliderVolume">3. Volume blok</label>
+              <span class="slider-val" id="valVolumeSlider">V = 400 mL</span>
+            </div>
+            <input type="range" id="sliderVolume" min="100" max="1000" step="10" value="400" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="sliderPos">4. Positie blok</label>
+              <span class="slider-val" id="valPosSlider">Ondergedompeld volume: 0%</span>
+            </div>
+            <input type="range" id="sliderPos" min="0" max="100" step="0.5" value="0" />
+            <div class="quick-btns">
+              <button class="quick-btn" data-preset="above">Boven</button>
+              <button class="quick-btn" data-preset="half">50%</button>
+              <button class="quick-btn" data-preset="full">Onder</button>
+              <button class="quick-btn" data-preset="bottom">Bodem</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label">Gegevens blok &amp; vloeistof</div>
+            <div class="values-card">
+              <div class="val-row">
+                <span class="val-label">Dichtheid vloeistof <span class="math-var">&rho;</span><sub>vl</sub></span>
+                <span class="val-num" id="outRhoVl">1000 kg/m<sup>3</sup></span>
+              </div>
+              <div class="val-row">
+                <span class="val-label">Dichtheid blok <span class="math-var">&rho;</span><sub>blok</sub></span>
+                <span class="val-num" id="outRhoBlok">2700 kg/m<sup>3</sup></span>
+              </div>
+              <div class="val-row">
+                <span class="val-label">Massa blok <span class="math-var">m</span><sub>blok</sub></span>
+                <span class="val-num" id="outMassBlock">1080,0 g (1,08 kg)</span>
+              </div>
+              <div class="val-row">
+                <span class="val-label">Ondergedompeld <span class="math-var">V</span><sub>ond</sub></span>
+                <span class="val-num" id="outVSub">0 mL (0%)</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label">Krachten op het blok</div>
+            <div class="values-card">
+              <div class="val-row fz">
+                <span class="val-label"><span class="dot" style="background:var(--fz)"></span>Zwaartekracht <span class="math-var">F</span><sub>z</sub></span>
+                <span class="val-num" id="outFz">10,59 N</span>
+              </div>
+              <div class="val-row fa">
+                <span class="val-label"><span class="dot" style="background:var(--fa)"></span>Archimedeskracht <span class="math-var">F</span><sub>A</sub></span>
+                <span class="val-num" id="outFa">0,00 N</span>
+              </div>
+              <div class="val-row ft">
+                <span class="val-label"><span class="dot" style="background:var(--ft)"></span>Spankracht touw <span class="math-var">F</span><sub>S</sub></span>
+                <span class="val-num" id="outFt">10,59 N</span>
+              </div>
+              <div class="val-row fn">
+                <span class="val-label"><span class="dot" style="background:var(--fn)"></span>Normaalkracht <span class="math-var">F</span><sub>N</sub></span>
+                <span class="val-num" id="outFn">0,00 N</span>
+              </div>
+              <div class="divider"></div>
+              <div class="val-row fnet">
+                <span class="val-label"><span class="dot" style="background:var(--fnet)"></span>Nettokracht <span class="math-var">F</span><sub>netto</sub></span>
+                <span class="val-num" id="outFnet">10,59 N (omlaag)</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label">Digitale balans</div>
+            <div class="values-card">
+              <div class="val-row">
+                <span class="val-label">Massa <span class="math-var">m</span><sub>balans</sub></span>
+                <span class="val-num" id="outScaleM">1800,0 g</span>
+              </div>
+              <div class="val-row">
+                <span class="val-label">Kracht <span class="math-var">F</span><sub>balans</sub></span>
+                <span class="val-num" id="outScaleF">17,66 N</span>
+              </div>
+              <div class="val-row" id="rowDeltaM">
+                <span class="val-label">Verschil &Delta;<span class="math-var">m</span> (tarra)</span>
+                <span class="val-num" id="outDeltaM">+0,0 g</span>
+              </div>
+              <div class="val-row" id="rowDeltaF">
+                <span class="val-label">Verschil &Delta;<span class="math-var">F</span> (tarra)</span>
+                <span class="val-num" id="outDeltaF">+0,00 N</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEEL 2: MIDDEN -->
+      <section class="card panel-center">
+        <div class="card-header">
+          <span class="card-title">Laboratoriumopstelling</span>
+          <span class="scale-pill" id="simScaleLabel">Schaal: 1 vakje = 2 N</span>
+        </div>
+        <div class="canvas-wrap" id="simWrapper">
+          <canvas id="simCanvas"></canvas>
+        </div>
+      </section>
+
+      <!-- PANEEL 3: RECHTS -->
+      <section class="card panel-right">
+        <div class="card-header">
+          <span class="card-title">Free Body Diagram</span>
+          <span class="scale-pill" id="fbdScaleLabel">Schaal: 1 vakje = 2 N</span>
+        </div>
+        <div class="fbd-wrap" id="fbdWrapper">
+          <canvas id="fbdCanvas"></canvas>
+        </div>
+        <div class="fbd-footer">
+          <div class="status-badge" id="statusBadge">Hangt boven vloeistof</div>
+          <div class="fbd-eq">
+            <span class="vec" style="color:var(--fnet)">F</span><sub>netto</sub> =
+            <span class="vec" style="color:var(--fz)">F</span><sub>z</sub> +
+            <span class="vec" style="color:var(--fa)">F</span><sub>A</sub>
+          </div>
+          <div class="fbd-mags">
+            <div class="fbd-mag-item" style="color:var(--fz)"><span class="math-var">F</span><sub>z</sub> = <span id="fbdFz">10,59</span> N</div>
+            <div class="fbd-mag-item" style="color:var(--fa)"><span class="math-var">F</span><sub>A</sub> = <span id="fbdFa">0,00</span> N</div>
+            <div class="fbd-mag-item" style="color:var(--fnet)"><span class="math-var">F</span><sub>netto</sub> = <span id="fbdFnet">10,59</span> N</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- THEORIE MODAAL VENSTER -->
+  <div class="modal-overlay hidden" id="theoryModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="modalTitle">Theorie — Wet van Archimedes</h2>
+        <button class="modal-close" id="btnCloseModal" aria-label="Sluiten">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="formula-box">
+          <div>
+            <strong>Wet van Archimedes:</strong>
+            <span class="math-var" style="color:var(--fa)">F</span><sub>A</sub> = <span class="math-var">&rho;</span><sub>vl</sub> &middot; <span class="math-var">V</span><sub>ond</sub> &middot; <span class="math-var">g</span>
+            (verticaal omhoog, gelijk aan het gewicht van de verplaatste vloeistof)
+          </div>
+          <div>
+            <strong>Zwaartekracht:</strong>
+            <span class="math-var" style="color:var(--fz)">F</span><sub>z</sub> = <span class="math-var">m</span><sub>blok</sub> &middot; <span class="math-var">g</span> = <span class="math-var">&rho;</span><sub>blok</sub> &middot; <span class="math-var">V</span><sub>blok</sub> &middot; <span class="math-var">g</span>
+            (verticaal omlaag)
+          </div>
+          <div>
+            <strong>Nettokracht op het blok (zonder touw/bodem):</strong>
+            <span class="vec" style="color:var(--fnet)">F</span><sub>netto</sub> = <span class="vec" style="color:var(--fz)">F</span><sub>z</sub> + <span class="vec" style="color:var(--fa)">F</span><sub>A</sub>
+          </div>
+        </div>
+
+        <div class="case-card">
+          <h3>Wat meet de balans? &mdash; Geval 1: Het blok hangt aan het touw</h3>
+          <p>
+            De vloeistof duwt met de Archimedeskracht <span class="math-var" style="color:var(--fa)">F</span><sub>A</sub> omhoog op het blok.
+            Volgens de derde wet van Newton (<em>actie = reactie</em>) duwt het blok even hard met
+            <span class="math-var">F</span><sub>A</sub> omlaag op de vloeistof. De balans meet dus:
+          </p>
+          <div class="formula-line">
+            <span class="math-var">F</span><sub>balans</sub> = (<span class="math-var">m</span><sub>pot</sub> + <span class="math-var">m</span><sub>vl</sub>) &middot; <span class="math-var">g</span> + <span class="math-var">F</span><sub>A</sub>
+          </div>
+        </div>
+
+        <div class="case-card">
+          <h3>Wat meet de balans? &mdash; Geval 2: Het blok rust op de bodem</h3>
+          <p>
+            Het touw hangt slap (<span class="math-var">F</span><sub>S</sub> = 0 N). Het blok draagt zijn volledige gewicht over op de pot:
+            deels via de vloeistof met <span class="math-var">F</span><sub>A</sub>, en deels rechtstreeks via de bodem met de normaalkracht
+            <span class="math-var" style="color:var(--fn)">F</span><sub>N</sub> = <span class="math-var">F</span><sub>z</sub> &minus; <span class="math-var">F</span><sub>A</sub>.
+            Omdat <span class="math-var">F</span><sub>A</sub> + <span class="math-var">F</span><sub>N</sub> = <span class="math-var">F</span><sub>z</sub>,
+            meet de balans simpelweg het totale gewicht:
+          </p>
+          <div class="formula-line">
+            <span class="math-var">F</span><sub>balans</sub> = (<span class="math-var">m</span><sub>pot</sub> + <span class="math-var">m</span><sub>vl</sub> + <span class="math-var">m</span><sub>blok</sub>) &middot; <span class="math-var">g</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      "use strict";
+
+      /* =========================================================
+         1. FYSISCHE CONSTANTEN & DATA
+         ========================================================= */
+      const G = 9.81; // m/s²
+      const M_POT = 0.300; // kg (300 g)
+      const V_LIQUID = 1500; // mL (= cm³)
+      const A_POT = 160; // cm²
+      const H0 = V_LIQUID / A_POT; // 9,375 cm
+      const BEAKER_HEIGHT_CM = 20.0; // cm (3200 mL capaciteit)
+      const Y_TOP_MAX = 30.2; // cm (hoogste stand bovenkant blok, vlak onder krachtsensor)
+
+      function getYRopeMax(volMl = state.volumeMl) {
+        return Y_TOP_MAX - Math.cbrt(volMl);
+      }
+
+      const LIQUIDS = [
+        {
+          id: "alcohol",
+          name: "Alcohol 94°",
+          rho: 810,
+          color: "rgba(186, 230, 253, 0.48)",
+          surface: "rgba(56, 189, 248, 0.88)",
+          swatch: "#bae6fd"
+        },
+        {
+          id: "oil",
+          name: "Maïsolie",
+          rho: 920,
+          color: "rgba(250, 204, 21, 0.50)",
+          surface: "rgba(217, 119, 6, 0.88)",
+          swatch: "#facc15"
+        },
+        {
+          id: "water",
+          name: "Water",
+          rho: 1000,
+          color: "rgba(56, 189, 248, 0.46)",
+          surface: "rgba(2, 132, 199, 0.88)",
+          swatch: "#38bdf8"
+        },
+        {
+          id: "glycerol",
+          name: "Glycerol",
+          rho: 1260,
+          color: "rgba(167, 139, 250, 0.48)",
+          surface: "rgba(124, 58, 237, 0.88)",
+          swatch: "#a78bfa"
+        }
+      ];
+
+      const MATERIALS = [
+        {
+          id: "plastic",
+          name: "Plastic",
+          sub: "HDPE",
+          rho: 950,
+          cLight: "#f8fafc",
+          cMid: "#e2e8f0",
+          cDark: "#cbd5e1",
+          border: "#64748b",
+          swatch: "#e2e8f0"
+        },
+        {
+          id: "aluminium",
+          name: "Aluminium",
+          sub: "Al",
+          rho: 2700,
+          cLight: "#e2e8f0",
+          cMid: "#cbd5e1",
+          cDark: "#94a3b8",
+          border: "#475569",
+          swatch: "#cbd5e1"
+        },
+        {
+          id: "nickel",
+          name: "Nikkel",
+          sub: "Ni",
+          rho: 8900,
+          cLight: "#a8a29e",
+          cMid: "#78716c",
+          cDark: "#57534e",
+          border: "#292524",
+          swatch: "#78716c"
+        }
+      ];
+
+      /* =========================================================
+         2. APPLICATIESTATE
+         ========================================================= */
+      const state = {
+        liquidId: "water",
+        materialId: "aluminium",
+        volumeMl: 400, // 100 - 1000 mL
+        posPct: 0, // 0% = boven (Y_ROPE_MAX), 100% = bodem (0 cm)
+        tareKg: 0,
+        draggingBlock: false,
+        dragOffsetCm: 0,
+        hoverBlock: false,
+        hoverTare: false
+      };
+
+      const geom = {
+        pxPerCm: 14,
+        beakerCenterX: 200,
+        beakerBottomY: 360,
+        blockRect: { x: 0, y: 0, w: 0, h: 0 },
+        tareBtnRect: { x: 0, y: 0, w: 0, h: 0 }
+      };
+
+      /* =========================================================
+         3. DOM REFERENTIES
+         ========================================================= */
+      const simWrapper = document.getElementById("simWrapper");
+      const fbdWrapper = document.getElementById("fbdWrapper");
+      const simCanvas = document.getElementById("simCanvas");
+      const fbdCanvas = document.getElementById("fbdCanvas");
+      const simCtx = simCanvas.getContext("2d");
+      const fbdCtx = fbdCanvas.getContext("2d");
+
+      const liquidChoicesEl = document.getElementById("liquidChoices");
+      const materialChoicesEl = document.getElementById("materialChoices");
+      const sliderVolume = document.getElementById("sliderVolume");
+      const sliderPos = document.getElementById("sliderPos");
+      const valVolumeSlider = document.getElementById("valVolumeSlider");
+      const valPosSlider = document.getElementById("valPosSlider");
+
+      const outRhoVl = document.getElementById("outRhoVl");
+      const outRhoBlok = document.getElementById("outRhoBlok");
+      const outMassBlock = document.getElementById("outMassBlock");
+      const outVSub = document.getElementById("outVSub");
+      const outFz = document.getElementById("outFz");
+      const outFa = document.getElementById("outFa");
+      const outFt = document.getElementById("outFt");
+      const outFn = document.getElementById("outFn");
+      const outFnet = document.getElementById("outFnet");
+      const outScaleM = document.getElementById("outScaleM");
+      const outScaleF = document.getElementById("outScaleF");
+      const outDeltaM = document.getElementById("outDeltaM");
+      const outDeltaF = document.getElementById("outDeltaF");
+
+      const simScaleLabel = document.getElementById("simScaleLabel");
+      const fbdScaleLabel = document.getElementById("fbdScaleLabel");
+      const statusBadge = document.getElementById("statusBadge");
+      const fbdFz = document.getElementById("fbdFz");
+      const fbdFa = document.getElementById("fbdFa");
+      const fbdFnet = document.getElementById("fbdFnet");
+
+      const theoryModal = document.getElementById("theoryModal");
+      const btnTheory = document.getElementById("btnTheory");
+      const btnCloseModal = document.getElementById("btnCloseModal");
+      const btnFullscreen = document.getElementById("btnFullscreen");
+      const btnReset = document.getElementById("btnReset");
+
+      /* =========================================================
+         4. HULPFUNCTIES VOOR OPMAAK & TEKENEN
+         ========================================================= */
+      function fmt(num, decimals = 2) {
+        return Number(num).toFixed(decimals).replace(".", ",");
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth = 3.5) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 2) return;
+
+        const angle = Math.atan2(dy, dx);
+        const headLen = Math.min(13, Math.max(7, len * 0.34));
+        const headAngle = Math.PI / 6;
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        const shaftEndX = x2 - Math.cos(angle) * (headLen * 0.65);
+        const shaftEndY = y2 - Math.sin(angle) * (headLen * 0.65);
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(shaftEndX, shaftEndY);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(
+          x2 - headLen * Math.cos(angle - headAngle),
+          y2 - headLen * Math.sin(angle - headAngle)
+        );
+        ctx.lineTo(
+          x2 - headLen * Math.cos(angle + headAngle),
+          y2 - headLen * Math.sin(angle + headAngle)
+        );
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawMathLabel(ctx, opts) {
+        const {
+          symbol,
+          sub = "",
+          isVector = false,
+          suffix = "",
+          x,
+          y,
+          color = "#0f172a",
+          size = 16,
+          align = "left"
+        } = opts;
+
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.strokeStyle = color;
+        ctx.textBaseline = "middle";
+
+        const symFont = `italic 700 ${size}px "Times New Roman", Georgia, serif`;
+        const subFont = `700 ${Math.round(size * 0.68)}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+        const sufFont = `700 ${Math.round(size * 0.88)}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+
+        ctx.font = symFont;
+        const symW = ctx.measureText(symbol).width;
+        ctx.font = subFont;
+        const subW = sub ? ctx.measureText(sub).width : 0;
+        ctx.font = sufFont;
+        const sufW = suffix ? ctx.measureText(suffix).width : 0;
+
+        const totalW = symW + subW + sufW;
+        let startX = x;
+        if (align === "center") startX = x - totalW / 2;
+        else if (align === "right") startX = x - totalW;
+
+        // Hoofdsymbool
+        ctx.font = symFont;
+        ctx.textAlign = "left";
+        ctx.fillText(symbol, startX, y);
+
+        // Vectorpijltje boven symbool (alleen indien isVector = true)
+        if (isVector) {
+          const arrowY = y - size * 0.62;
+          const ax1 = startX + 1;
+          const ax2 = startX + symW + 2;
+          ctx.lineWidth = 1.6;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(ax1, arrowY);
+          ctx.lineTo(ax2, arrowY);
+          ctx.moveTo(ax2 - 4, arrowY - 2.6);
+          ctx.lineTo(ax2, arrowY);
+          ctx.lineTo(ax2 - 4, arrowY + 2.6);
+          ctx.stroke();
+        }
+
+        // Subscript
+        if (sub) {
+          ctx.font = subFont;
+          ctx.fillText(sub, startX + symW, y + size * 0.24);
+        }
+
+        // Eventueel achtervoegsel
+        if (suffix) {
+          ctx.font = sufFont;
+          ctx.fillText(suffix, startX + symW + subW, y);
+        }
+
+        ctx.restore();
+      }
+
+      /* =========================================================
+         5. KEUZEKNOPPEN OPBOUWEN
+         ========================================================= */
+      function buildChoiceButtons() {
+        liquidChoicesEl.innerHTML = "";
+        LIQUIDS.forEach((liq) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn" + (liq.id === state.liquidId ? " active" : "");
+          btn.dataset.id = liq.id;
+          btn.innerHTML = `
+            <span class="c-name"><span class="swatch" style="background:${liq.swatch}"></span>${liq.name}</span>
+            <span class="c-sub">${liq.rho} kg/m<sup>3</sup></span>
+          `;
+          btn.addEventListener("click", () => {
+            state.liquidId = liq.id;
+            updateChoiceActiveStates();
+            updateAll();
+          });
+          liquidChoicesEl.appendChild(btn);
+        });
+
+        materialChoicesEl.innerHTML = "";
+        MATERIALS.forEach((mat) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn" + (mat.id === state.materialId ? " active" : "");
+          btn.dataset.id = mat.id;
+          btn.innerHTML = `
+            <span class="c-name"><span class="swatch" style="background:${mat.swatch}"></span>${mat.name}</span>
+            <span class="c-sub">${mat.rho} kg/m<sup>3</sup></span>
+          `;
+          btn.addEventListener("click", () => {
+            state.materialId = mat.id;
+            updateChoiceActiveStates();
+            updateAll();
+          });
+          materialChoicesEl.appendChild(btn);
+        });
+      }
+
+      function updateChoiceActiveStates() {
+        liquidChoicesEl.querySelectorAll(".choice-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.id === state.liquidId);
+        });
+        materialChoicesEl.querySelectorAll(".choice-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.id === state.materialId);
+        });
+      }
+
+      /* =========================================================
+         6. FYSISCHE BEREKENINGEN
+         ========================================================= */
+      function computePhysics() {
+        const liq = LIQUIDS.find((l) => l.id === state.liquidId) || LIQUIDS[2];
+        const mat = MATERIALS.find((m) => m.id === state.materialId) || MATERIALS[1];
+
+        const V_blok_ml = state.volumeMl; // cm³
+        const V_blok_m3 = V_blok_ml * 1e-6; // m³
+        const s = Math.cbrt(V_blok_ml); // zijde blok in cm
+        const areaBlock = s * s; // grondvlak blok in cm²
+
+        const m_blok = mat.rho * V_blok_m3; // kg
+        const Fz = m_blok * G; // N
+
+        const m_vl = liq.rho * (V_LIQUID * 1e-6); // kg
+
+        // Positie van het touwuiteinde (0% -> bovenkant blok op Y_TOP_MAX, 100% -> 0 cm)
+        const yRopeMax = getYRopeMax(V_blok_ml);
+        const yRope = yRopeMax * (1 - state.posPct / 100);
+
+        // Evenwichtshoogte indien het blok kan drijven (rho_blok < rho_vl)
+        const canFloat = mat.rho < liq.rho;
+        const V_float_ml = canFloat ? V_blok_ml * (mat.rho / liq.rho) : V_blok_ml;
+        const h_float = V_float_ml / areaBlock;
+        const yFloat = H0 + V_float_ml / A_POT - h_float;
+
+        let yBottom = yRope;
+        let ropeSlack = false;
+        let onBottom = false;
+
+        if (canFloat && yRope < yFloat) {
+          yBottom = yFloat;
+          ropeSlack = true;
+        } else if (!canFloat && yRope <= 0.001) {
+          yBottom = 0;
+          ropeSlack = true;
+          onBottom = true;
+        }
+
+        // Ondergedompelde hoogte & volume (inclusief stijging vloeistofpeil)
+        let hSub = 0;
+        const yFullSub = H0 + V_blok_ml / A_POT - s;
+
+        if (yBottom <= yFullSub) {
+          hSub = s;
+        } else if (yBottom < H0) {
+          hSub = Math.max(0, Math.min(s, (H0 - yBottom) / (1 - areaBlock / A_POT)));
+        } else {
+          hSub = 0;
+        }
+
+        const V_ond_ml = areaBlock * hSub;
+        const V_ond_m3 = V_ond_ml * 1e-6;
+        const subPct = (V_ond_ml / V_blok_ml) * 100;
+        const hLiquid = H0 + V_ond_ml / A_POT;
+
+        // Krachten
+        const Fa = liq.rho * V_ond_m3 * G;
+        const Fnet = Fz - Fa; // positief = omlaag
+
+        let Ft = 0;
+        let Fn = 0;
+        if (onBottom) {
+          Ft = 0;
+          Fn = Math.max(0, Fz - Fa);
+        } else if (ropeSlack) {
+          Ft = 0;
+          Fn = 0;
+        } else {
+          Ft = Math.max(0, Fz - Fa);
+          Fn = 0;
+        }
+
+        // Balansaflezing
+        const F_balans_total = (M_POT + m_vl) * G + Fa + Fn;
+        const m_balans_total = F_balans_total / G;
+
+        const m_display = m_balans_total - state.tareKg;
+        const F_display = m_display * G;
+
+        const m_baseline = M_POT + m_vl;
+        const m_delta = m_balans_total - m_baseline;
+        const F_delta = m_delta * G;
+
+        // Statusomschrijving
+        let statusText = "Hangt boven vloeistof";
+        let statusType = "normal";
+        if (onBottom) {
+          statusText = "Rust op de bodem (touw slap)";
+          statusType = "bottom";
+        } else if (ropeSlack) {
+          statusText = "Drijft in evenwicht (touw slap)";
+          statusType = "float";
+        } else if (subPct >= 99.5) {
+          statusText = "Volledig ondergedompeld";
+          statusType = "normal";
+        } else if (subPct > 0.2) {
+          statusText = `Gedeeltelijk ondergedompeld (${fmt(subPct, 0)}%)`;
+          statusType = "normal";
+        }
+
+        return {
+          liq,
+          mat,
+          V_blok_ml,
+          s,
+          m_blok,
+          Fz,
+          Fa,
+          Ft,
+          Fn,
+          Fnet,
+          V_ond_ml,
+          subPct,
+          hLiquid,
+          yBottom,
+          yRope,
+          ropeSlack,
+          onBottom,
+          m_balans_total,
+          F_balans_total,
+          m_display,
+          F_display,
+          m_delta,
+          F_delta,
+          statusText,
+          statusType
+        };
+      }
+
+      /* =========================================================
+         7. GEDEELDE SCHAAL & RASTER
+         ========================================================= */
+      function computeSharedVectorScale(phys) {
+        const GRID_PX = 24;
+        const simH = simWrapper.clientHeight || 400;
+        const fbdH = fbdWrapper.clientHeight || 300;
+        const maxForce = Math.max(phys.Fz, phys.Fa, Math.abs(phys.Fnet), 0.1);
+        const maxLenSim = Math.min(130, Math.max(60, simH * 0.21));
+        const maxLenFbd = Math.max(54, (fbdH - 115) * 0.44);
+        const maxLen = Math.min(maxLenSim, maxLenFbd);
+
+        const steps = [0.2, 0.5, 1, 2, 5, 10, 20, 50];
+        let nPerCell = steps[steps.length - 1];
+        for (let i = 0; i < steps.length; i++) {
+          if ((maxForce / steps[i]) * GRID_PX <= maxLen) {
+            nPerCell = steps[i];
+            break;
+          }
+        }
+        const pxPerN = GRID_PX / nPerCell;
+        const stepStr = nPerCell >= 1 ? String(nPerCell) : fmt(nPerCell, 1);
+        const label = "Schaal: 1 vakje = " + stepStr + " N";
+        return { GRID_PX, pxPerN, label };
+      }
+
+      function drawGrid(ctx, W, H, gridPx) {
+        ctx.save();
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 1;
+        for (let x = gridPx; x < W; x += gridPx) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, H);
+          ctx.stroke();
+        }
+        for (let y = gridPx; y < H; y += gridPx) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(W, y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      /* =========================================================
+         8. RENDERING: LABORATORIUMOPSTELLING (simCanvas)
+         ========================================================= */
+      function renderSim(phys, scaleInfo) {
+        const W = simWrapper.clientWidth;
+        const H = simWrapper.clientHeight;
+        if (W <= 0 || H <= 0) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        const targetW = Math.round(W * dpr);
+        const targetH = Math.round(H * dpr);
+        if (simCanvas.width !== targetW || simCanvas.height !== targetH) {
+          simCanvas.width = targetW;
+          simCanvas.height = targetH;
+        }
+
+        simCtx.save();
+        simCtx.scale(dpr, dpr);
+        simCtx.clearRect(0, 0, W, H);
+
+        // Ruitjes op de achtergrond
+        drawGrid(simCtx, W, H, scaleInfo.GRID_PX);
+
+        const scaleBodyH = 82;
+        const panH = 12;
+        const bottomMargin = 14;
+        const topMargin = 14;
+        const usableH = Math.max(180, H - scaleBodyH - panH - bottomMargin - topMargin);
+        const pxPerCm = Math.max(8, Math.min(17.5, usableH / 35.5));
+
+        const beakerDiameterCm = 2 * Math.sqrt(A_POT / Math.PI); // ~14,27 cm
+        const beakerW = beakerDiameterCm * pxPerCm;
+        const beakerH = BEAKER_HEIGHT_CM * pxPerCm;
+
+        const beakerCenterX = W * 0.54;
+        const scaleBaseY = H - bottomMargin;
+        const panTopY = scaleBaseY - scaleBodyH - panH;
+        const beakerBottomY = panTopY - 4;
+        const beakerTopY = beakerBottomY - beakerH;
+        const beakerLeftX = beakerCenterX - beakerW / 2;
+
+        geom.pxPerCm = pxPerCm;
+        geom.beakerCenterX = beakerCenterX;
+        geom.beakerBottomY = beakerBottomY;
+
+        // --- A. STATIEF, OPHANGARM & VIERKANTE KRACHTSENSOR ---
+        const standX = Math.max(26, beakerLeftX - 58);
+        const sensorSize = Math.max(26, Math.min(34, Math.round(2.1 * pxPerCm)));
+        const hookBottomY = beakerBottomY - (Y_TOP_MAX + 0.9) * pxPerCm;
+        const sensorBottomY = hookBottomY - 6;
+        const sensorTopY = sensorBottomY - sensorSize;
+        const pulleyY = Math.max(topMargin + 6, sensorTopY - 6);
+
+        simCtx.save();
+        // Statiefvoet
+        simCtx.fillStyle = "#475569";
+        roundRect(simCtx, standX - 24, scaleBaseY - 12, 56, 12, 4);
+        simCtx.fill();
+
+        // Verticale statiefstang
+        const rodGrad = simCtx.createLinearGradient(standX - 5, 0, standX + 5, 0);
+        rodGrad.addColorStop(0, "#64748b");
+        rodGrad.addColorStop(0.5, "#cbd5e1");
+        rodGrad.addColorStop(1, "#475569");
+        simCtx.fillStyle = rodGrad;
+        simCtx.fillRect(standX - 5, pulleyY - 8, 10, scaleBaseY - pulleyY);
+
+        // Horizontale dwarsarm
+        simCtx.fillStyle = "#475569";
+        roundRect(simCtx, standX - 8, pulleyY - 6, beakerCenterX - standX + 24, 10, 4);
+        simCtx.fill();
+
+        // Klem
+        simCtx.fillStyle = "#1e293b";
+        roundRect(simCtx, standX - 10, pulleyY - 11, 20, 20, 4);
+        simCtx.fill();
+
+        // Bevestigingslipje tussen dwarsarm en vierkante krachtsensor
+        simCtx.fillStyle = "#334155";
+        simCtx.fillRect(beakerCenterX - 4, pulleyY + 4, 8, Math.max(2, sensorTopY - (pulleyY + 4)));
+
+        // Vierkante krachtsensor
+        const sensorLeftX = beakerCenterX - sensorSize / 2;
+        const sensorGrad = simCtx.createLinearGradient(sensorLeftX, sensorTopY, sensorLeftX + sensorSize, sensorBottomY);
+        sensorGrad.addColorStop(0, "#ffffff");
+        sensorGrad.addColorStop(1, "#e2e8f0");
+        simCtx.fillStyle = sensorGrad;
+        simCtx.strokeStyle = "#475569";
+        simCtx.lineWidth = 1.8;
+        roundRect(simCtx, sensorLeftX, sensorTopY, sensorSize, sensorSize, 5);
+        simCtx.fill();
+        simCtx.stroke();
+
+        // Klein digitaal venstertje in de vierkante krachtsensor
+        const innerPad = Math.max(5, Math.round(sensorSize * 0.18));
+        const innerH = Math.max(7, Math.round(sensorSize * 0.28));
+        simCtx.fillStyle = "#0f172a";
+        roundRect(simCtx, sensorLeftX + innerPad, sensorTopY + innerPad, sensorSize - innerPad * 2, innerH, 2);
+        simCtx.fill();
+
+        // Statusledje op de krachtsensor
+        simCtx.fillStyle = "#16a34a";
+        simCtx.beginPath();
+        simCtx.arc(beakerCenterX, sensorBottomY - innerPad - 1, 2.2, 0, Math.PI * 2);
+        simCtx.fill();
+
+        // Haakje onderaan de krachtsensor
+        simCtx.strokeStyle = "#334155";
+        simCtx.lineWidth = 2.2;
+        simCtx.beginPath();
+        simCtx.moveTo(beakerCenterX, sensorBottomY);
+        simCtx.lineTo(beakerCenterX, hookBottomY - 3);
+        simCtx.arc(beakerCenterX, hookBottomY - 1.5, 2.5, -Math.PI / 2, Math.PI * 0.85);
+        simCtx.stroke();
+        simCtx.restore();
+
+        // --- B. DIGITALE BALANS ---
+        const scaleW = Math.max(beakerW + 46, 210);
+        const scaleX = beakerCenterX - scaleW / 2;
+        const scaleBodyY = scaleBaseY - scaleBodyH;
+
+        simCtx.save();
+        // Voetjes balans
+        simCtx.fillStyle = "#334155";
+        roundRect(simCtx, scaleX + 16, scaleBaseY - 4, 24, 6, 2);
+        simCtx.fill();
+        roundRect(simCtx, scaleX + scaleW - 40, scaleBaseY - 4, 24, 6, 2);
+        simCtx.fill();
+
+        // Behuizing balans
+        const scaleGrad = simCtx.createLinearGradient(0, scaleBodyY, 0, scaleBaseY);
+        scaleGrad.addColorStop(0, "#f1f5f9");
+        scaleGrad.addColorStop(1, "#cbd5e1");
+        simCtx.fillStyle = scaleGrad;
+        simCtx.strokeStyle = "#94a3b8";
+        simCtx.lineWidth = 1.6;
+        roundRect(simCtx, scaleX, scaleBodyY, scaleW, scaleBodyH - 2, 10);
+        simCtx.fill();
+        simCtx.stroke();
+
+        // Weegplateau
+        const panW = beakerW + 24;
+        simCtx.fillStyle = "#94a3b8";
+        roundRect(simCtx, beakerCenterX - panW / 2, panTopY, panW, panH, 4);
+        simCtx.fill();
+
+        // LCD-schermpje
+        const lcdW = Math.min(138, scaleW * 0.56);
+        const lcdH = 38;
+        const lcdX = scaleX + 14;
+        const lcdY = scaleBodyY + (scaleBodyH - lcdH) / 2;
+
+        simCtx.fillStyle = "#0f172a";
+        roundRect(simCtx, lcdX, lcdY, lcdW, lcdH, 6);
+        simCtx.fill();
+
+        simCtx.fillStyle = "#38bdf8";
+        simCtx.font = "700 17px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+        simCtx.textAlign = "right";
+        simCtx.textBaseline = "middle";
+        simCtx.fillText(`${fmt(phys.m_display * 1000, 1)} g`, lcdX + lcdW - 9, lcdY + lcdH / 2 + 1);
+
+        if (Math.abs(state.tareKg) > 1e-6) {
+          simCtx.fillStyle = "#fbbf24";
+          simCtx.font = "700 10px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.textAlign = "left";
+          simCtx.fillText("TARRA", lcdX + 7, lcdY + 11);
+        }
+
+        // TARRA-knop op de balans
+        const tBtnW = 62;
+        const tBtnH = 34;
+        const tBtnX = scaleX + scaleW - tBtnW - 14;
+        const tBtnY = scaleBodyY + (scaleBodyH - tBtnH) / 2;
+        geom.tareBtnRect = { x: tBtnX, y: tBtnY, w: tBtnW, h: tBtnH };
+
+        const tareActive = Math.abs(state.tareKg) > 1e-6;
+        simCtx.fillStyle = tareActive
+          ? "#2563eb"
+          : state.hoverTare
+          ? "#e2e8f0"
+          : "#ffffff";
+        simCtx.strokeStyle = tareActive ? "#1d4ed8" : "#64748b";
+        simCtx.lineWidth = 1.5;
+        roundRect(simCtx, tBtnX, tBtnY, tBtnW, tBtnH, 6);
+        simCtx.fill();
+        simCtx.stroke();
+
+        simCtx.fillStyle = tareActive ? "#ffffff" : "#0f172a";
+        simCtx.font = "700 12px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.textAlign = "center";
+        simCtx.textBaseline = "middle";
+        simCtx.fillText("TARRA", tBtnX + tBtnW / 2, tBtnY + tBtnH / 2);
+        simCtx.restore();
+
+        // --- C. ACHTERWAND MAATBEKER ---
+        simCtx.save();
+        simCtx.fillStyle = "rgba(241, 245, 249, 0.55)";
+        simCtx.fillRect(beakerLeftX, beakerTopY, beakerW, beakerH);
+        simCtx.restore();
+
+        // --- D. TOUW & BLOK ---
+        const blockPx = phys.s * pxPerCm;
+        const blockX = beakerCenterX - blockPx / 2;
+        const blockBottomPx = beakerBottomY - phys.yBottom * pxPerCm;
+        const blockTopPx = blockBottomPx - blockPx;
+
+        geom.blockRect = { x: blockX, y: blockTopPx, w: blockPx, h: blockPx };
+
+        simCtx.save();
+        // Label naast vierkante krachtsensor: F_S = ... N
+        drawMathLabel(simCtx, {
+          symbol: "F",
+          sub: "S",
+          isVector: false,
+          suffix: " = " + fmt(phys.Ft, 2) + " N",
+          x: sensorLeftX + sensorSize + 10,
+          y: sensorTopY + sensorSize / 2,
+          color: "#16a34a",
+          size: 14,
+          align: "left"
+        });
+
+        // Touw vanaf haakje krachtsensor naar ophangoog van het blok
+        const lowerRopeStartY = hookBottomY;
+        simCtx.strokeStyle = "#475569";
+        simCtx.lineWidth = 2.2;
+        simCtx.beginPath();
+        simCtx.moveTo(beakerCenterX, lowerRopeStartY);
+        if (phys.ropeSlack) {
+          const midY = (lowerRopeStartY + blockTopPx) / 2;
+          const sag = Math.min(28, Math.max(8, (blockTopPx - lowerRopeStartY) * 0.22));
+          simCtx.quadraticCurveTo(beakerCenterX + sag, midY, beakerCenterX, blockTopPx);
+        } else {
+          simCtx.lineTo(beakerCenterX, blockTopPx);
+        }
+        simCtx.stroke();
+        simCtx.restore();
+
+        // Ophangoog op blok
+        simCtx.strokeStyle = "#475569";
+        simCtx.lineWidth = 2.2;
+        simCtx.beginPath();
+        simCtx.arc(beakerCenterX, blockTopPx - 3.5, 4, 0, Math.PI * 2);
+        simCtx.stroke();
+
+        // Blok zelf (zonder materiaalnaam erin)
+        const bGrad = simCtx.createLinearGradient(blockX, blockTopPx, blockX + blockPx, blockBottomPx);
+        bGrad.addColorStop(0, phys.mat.cLight);
+        bGrad.addColorStop(0.5, phys.mat.cMid);
+        bGrad.addColorStop(1, phys.mat.cDark);
+
+        simCtx.fillStyle = bGrad;
+        simCtx.strokeStyle = state.hoverBlock || state.draggingBlock ? "#2563eb" : phys.mat.border;
+        simCtx.lineWidth = state.hoverBlock || state.draggingBlock ? 2.8 : 1.8;
+        roundRect(simCtx, blockX, blockTopPx, blockPx, blockPx, 5);
+        simCtx.fill();
+        simCtx.stroke();
+
+        // --- E. VLOEISTOF OVERLAY & MAATBEKER ---
+        const liquidH = phys.hLiquid * pxPerCm;
+        const liquidTopY = beakerBottomY - liquidH;
+
+        simCtx.save();
+        simCtx.fillStyle = phys.liq.color;
+        simCtx.fillRect(beakerLeftX + 1.5, liquidTopY, beakerW - 3, liquidH - 1.5);
+
+        // Vloeistofoppervlak (meniscuslijn)
+        simCtx.strokeStyle = phys.liq.surface;
+        simCtx.lineWidth = 2.5;
+        simCtx.beginPath();
+        simCtx.moveTo(beakerLeftX + 1.5, liquidTopY);
+        simCtx.lineTo(beakerLeftX + beakerW - 1.5, liquidTopY);
+        simCtx.stroke();
+
+        // Glaswand maatbeker
+        simCtx.strokeStyle = "#475569";
+        simCtx.lineWidth = 2.6;
+        simCtx.lineCap = "round";
+        simCtx.beginPath();
+        simCtx.moveTo(beakerLeftX - 4, beakerTopY);
+        simCtx.lineTo(beakerLeftX, beakerTopY + 5);
+        simCtx.lineTo(beakerLeftX, beakerBottomY);
+        simCtx.lineTo(beakerLeftX + beakerW, beakerBottomY);
+        simCtx.lineTo(beakerLeftX + beakerW, beakerTopY);
+        simCtx.stroke();
+
+        // Maatstreepjes om de 500 mL
+        simCtx.strokeStyle = "#64748b";
+        simCtx.fillStyle = "#475569";
+        simCtx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.textAlign = "right";
+        simCtx.textBaseline = "middle";
+        simCtx.lineWidth = 1.4;
+
+        for (let ml = 500; ml <= 3000; ml += 500) {
+          const yTick = beakerBottomY - (ml / A_POT) * pxPerCm;
+          if (yTick < beakerTopY + 8) break;
+          const isMajor = ml % 1000 === 0;
+          const tickLen = isMajor ? 11 : 6;
+          simCtx.beginPath();
+          simCtx.moveTo(beakerLeftX + beakerW - tickLen, yTick);
+          simCtx.lineTo(beakerLeftX + beakerW, yTick);
+          simCtx.stroke();
+          if (isMajor) {
+            simCtx.fillText(`${ml} mL`, beakerLeftX + beakerW - 14, yTick);
+          }
+        }
+        simCtx.restore();
+
+        // --- F. VECTOREN OP HET BLOK (zelfde schaal als Free Body Diagram) ---
+        const blockCenterY = blockTopPx + blockPx / 2;
+        const pxPerN = scaleInfo.pxPerN;
+
+        // Zwaartekracht vector F⃗_z (rood, omlaag)
+        const fzLen = phys.Fz * pxPerN;
+        drawArrow(simCtx, beakerCenterX, blockCenterY, beakerCenterX, blockCenterY + fzLen, "#dc2626", 3.8);
+        drawMathLabel(simCtx, {
+          symbol: "F",
+          sub: "z",
+          isVector: true,
+          x: beakerCenterX + 14,
+          y: Math.min(beakerBottomY - 18, blockCenterY + fzLen - 8),
+          color: "#dc2626",
+          size: 17,
+          align: "left"
+        });
+
+        // Archimedeskracht vector F⃗_A (blauw, omhoog)
+        if (phys.Fa > 0.005) {
+          const faLen = phys.Fa * pxPerN;
+          drawArrow(simCtx, beakerCenterX, blockCenterY, beakerCenterX, blockCenterY - faLen, "#2563eb", 3.8);
+          drawMathLabel(simCtx, {
+            symbol: "F",
+            sub: "A",
+            isVector: true,
+            x: beakerCenterX - 14,
+            y: Math.max(topMargin + 22, blockCenterY - faLen + 8),
+            color: "#2563eb",
+            size: 17,
+            align: "right"
+          });
+        }
+
+        // Zwaartepunt stip
+        simCtx.fillStyle = "#0f172a";
+        simCtx.beginPath();
+        simCtx.arc(beakerCenterX, blockCenterY, 4.5, 0, Math.PI * 2);
+        simCtx.fill();
+
+        simCtx.restore();
+      }
+
+      /* =========================================================
+         9. RENDERING: FREE BODY DIAGRAM (fbdCanvas)
+         ========================================================= */
+      function renderFBD(phys, scaleInfo) {
+        const W = fbdWrapper.clientWidth;
+        const H = fbdWrapper.clientHeight;
+        if (W <= 0 || H <= 0) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        const targetW = Math.round(W * dpr);
+        const targetH = Math.round(H * dpr);
+        if (fbdCanvas.width !== targetW || fbdCanvas.height !== targetH) {
+          fbdCanvas.width = targetW;
+          fbdCanvas.height = targetH;
+        }
+
+        fbdCtx.save();
+        fbdCtx.scale(dpr, dpr);
+        fbdCtx.clearRect(0, 0, W, H);
+
+        // Vast achtergrondraster (zelfde vakjesgrootte als laboratoriumopstelling)
+        drawGrid(fbdCtx, W, H, scaleInfo.GRID_PX);
+
+        const midX = W * 0.5;
+        fbdCtx.save();
+        fbdCtx.strokeStyle = "#cbd5e1";
+        fbdCtx.lineWidth = 1.6;
+        fbdCtx.setLineDash([6, 5]);
+        fbdCtx.beginPath();
+        fbdCtx.moveTo(midX, 34);
+        fbdCtx.lineTo(midX, H - 14);
+        fbdCtx.stroke();
+        fbdCtx.restore();
+
+        // Kolomtitels
+        fbdCtx.fillStyle = "#334155";
+        fbdCtx.font = "700 14px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+        fbdCtx.textAlign = "center";
+        fbdCtx.fillText("Krachten", midX / 2, 22);
+        fbdCtx.fillText("Nettokracht", midX + (W - midX) / 2, 22);
+
+        const leftX = midX / 2;
+        const rightX = midX + (W - midX) / 2;
+        const centerY = H * 0.52;
+        const pxPerN = scaleInfo.pxPerN;
+
+        // --- LINKERHELFT: F⃗_z en F⃗_A ---
+        const fzLen = phys.Fz * pxPerN;
+        drawArrow(fbdCtx, leftX, centerY, leftX, centerY + fzLen, "#dc2626", 3.8);
+        drawMathLabel(fbdCtx, {
+          symbol: "F",
+          sub: "z",
+          isVector: true,
+          x: leftX + 12,
+          y: Math.min(H - 22, centerY + fzLen - 6),
+          color: "#dc2626",
+          size: 17,
+          align: "left"
+        });
+
+        if (phys.Fa > 0.005) {
+          const faLen = phys.Fa * pxPerN;
+          drawArrow(fbdCtx, leftX, centerY, leftX, centerY - faLen, "#2563eb", 3.8);
+          drawMathLabel(fbdCtx, {
+            symbol: "F",
+            sub: "A",
+            isVector: true,
+            x: leftX - 12,
+            y: Math.max(46, centerY - faLen + 8),
+            color: "#2563eb",
+            size: 17,
+            align: "right"
+          });
+        }
+
+        fbdCtx.fillStyle = "#0f172a";
+        fbdCtx.beginPath();
+        fbdCtx.arc(leftX, centerY, 4.5, 0, Math.PI * 2);
+        fbdCtx.fill();
+
+        // --- RECHTERHELFT: F⃗_netto ---
+        const fnetMag = Math.abs(phys.Fnet);
+        if (fnetMag > 0.01) {
+          const dir = phys.Fnet > 0 ? 1 : -1;
+          const fnetLen = fnetMag * pxPerN;
+          const tipY = centerY + dir * fnetLen;
+          drawArrow(fbdCtx, rightX, centerY, rightX, tipY, "#7c3aed", 4.2);
+          drawMathLabel(fbdCtx, {
+            symbol: "F",
+            sub: "netto",
+            isVector: true,
+            x: rightX + 12,
+            y: dir > 0 ? Math.min(H - 22, tipY - 6) : Math.max(46, tipY + 8),
+            color: "#7c3aed",
+            size: 17,
+            align: "left"
+          });
+        } else {
+          drawMathLabel(fbdCtx, {
+            symbol: "F",
+            sub: "netto",
+            isVector: true,
+            suffix: " = 0 N",
+            x: rightX,
+            y: centerY - 18,
+            color: "#7c3aed",
+            size: 16,
+            align: "center"
+          });
+        }
+
+        fbdCtx.fillStyle = "#0f172a";
+        fbdCtx.beginPath();
+        fbdCtx.arc(rightX, centerY, 4.5, 0, Math.PI * 2);
+        fbdCtx.fill();
+
+        fbdCtx.restore();
+      }
+
+      /* =========================================================
+         10. UI & OUTPUT UPDATE (updateAll)
+         ========================================================= */
+      function updateAll() {
+        const phys = computePhysics();
+
+        // Sliders
+        valVolumeSlider.textContent = `V = ${state.volumeMl} mL`;
+        valPosSlider.textContent = `Ondergedompeld volume: ${fmt(phys.subPct, 0)}%`;
+
+        // Gegevens blok & vloeistof
+        outRhoVl.innerHTML = `${phys.liq.rho} kg/m<sup>3</sup>`;
+        outRhoBlok.innerHTML = `${phys.mat.rho} kg/m<sup>3</sup>`;
+        outMassBlock.textContent = `${fmt(phys.m_blok * 1000, 1)} g (${fmt(phys.m_blok, 2)} kg)`;
+        outVSub.textContent = `${fmt(phys.V_ond_ml, 0)} mL (${fmt(phys.subPct, 0)}%)`;
+
+        // Krachten op het blok
+        outFz.textContent = `${fmt(phys.Fz, 2)} N`;
+        outFa.textContent = `${fmt(phys.Fa, 2)} N`;
+        outFt.textContent = `${fmt(phys.Ft, 2)} N`;
+        outFn.textContent = `${fmt(phys.Fn, 2)} N`;
+
+        if (Math.abs(phys.Fnet) <= 0.01) {
+          outFnet.textContent = "0,00 N (evenwicht)";
+        } else {
+          const dirText = phys.Fnet > 0 ? "omlaag" : "omhoog";
+          outFnet.textContent = `${fmt(Math.abs(phys.Fnet), 2)} N (${dirText})`;
+        }
+
+        // Digitale balans
+        outScaleM.textContent = `${fmt(phys.m_display * 1000, 1)} g`;
+        outScaleF.textContent = `${fmt(phys.F_display, 2)} N`;
+        const signM = phys.m_delta >= -0.00005 ? "+" : "";
+        const signF = phys.F_delta >= -0.005 ? "+" : "";
+        outDeltaM.textContent = `${signM}${fmt(phys.m_delta * 1000, 1)} g`;
+        outDeltaF.textContent = `${signF}${fmt(phys.F_delta, 2)} N`;
+
+        // Gedeelde vectorschaal voor beide canvases
+        const scaleInfo = computeSharedVectorScale(phys);
+        simScaleLabel.textContent = scaleInfo.label;
+        fbdScaleLabel.textContent = scaleInfo.label;
+
+        // Paneel 3 samenvatting
+        statusBadge.textContent = phys.statusText;
+        statusBadge.className = "status-badge";
+        if (phys.statusType === "float") statusBadge.classList.add("float");
+        else if (phys.statusType === "bottom") statusBadge.classList.add("bottom");
+
+        fbdFz.textContent = fmt(phys.Fz, 2);
+        fbdFa.textContent = fmt(phys.Fa, 2);
+        fbdFnet.textContent = Math.abs(phys.Fnet) <= 0.01 ? "0,00" : fmt(Math.abs(phys.Fnet), 2);
+
+        renderSim(phys, scaleInfo);
+        renderFBD(phys, scaleInfo);
+      }
+
+      /* =========================================================
+         11. INTERACTIE (SLIDERS, KNOPPEN, TARRA, SLEPEN, MODAL)
+         ========================================================= */
+      function toggleTare() {
+        const phys = computePhysics();
+        if (Math.abs(state.tareKg) > 1e-6) {
+          state.tareKg = 0;
+        } else {
+          state.tareKg = phys.m_balans_total;
+        }
+        updateAll();
+      }
+
+      sliderVolume.addEventListener("input", (e) => {
+        state.volumeMl = Number(e.target.value);
+        updateAll();
+      });
+
+      sliderPos.addEventListener("input", (e) => {
+        state.posPct = Number(e.target.value);
+        updateAll();
+      });
+
+      document.querySelectorAll(".quick-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const preset = btn.dataset.preset;
+          const s = Math.cbrt(state.volumeMl);
+          const areaBlock = s * s;
+          const yRopeMax = getYRopeMax(state.volumeMl);
+
+          if (preset === "above") {
+            state.posPct = 0;
+          } else if (preset === "half") {
+            const yHalf = H0 - 0.5 * s * (1 - areaBlock / A_POT);
+            state.posPct = Math.max(0, Math.min(100, (1 - yHalf / yRopeMax) * 100));
+          } else if (preset === "full") {
+            const yFull = Math.max(0.2, H0 + state.volumeMl / A_POT - s - 0.5);
+            state.posPct = Math.max(0, Math.min(100, (1 - yFull / yRopeMax) * 100));
+          } else if (preset === "bottom") {
+            state.posPct = 100;
+          }
+
+          sliderPos.value = String(state.posPct);
+          updateAll();
+        });
+      });
+
+      // Slepen van het blok en klikken op TARRA in simCanvas
+      function getCanvasCoords(e) {
+        const rect = simCanvas.getBoundingClientRect();
+        return {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top
+        };
+      }
+
+      function isInside(pt, box, pad = 0) {
+        return (
+          pt.x >= box.x - pad &&
+          pt.x <= box.x + box.w + pad &&
+          pt.y >= box.y - pad &&
+          pt.y <= box.y + box.h + pad
+        );
+      }
+
+      simCanvas.addEventListener("pointerdown", (e) => {
+        const pt = getCanvasCoords(e);
+
+        if (isInside(pt, geom.tareBtnRect, 4)) {
+          toggleTare();
+          return;
+        }
+
+        if (isInside(pt, geom.blockRect, 12)) {
+          state.draggingBlock = true;
+          const phys = computePhysics();
+          const pointerCm = (geom.beakerBottomY - pt.y) / geom.pxPerCm;
+          state.dragOffsetCm = phys.yBottom - pointerCm;
+          simCanvas.setPointerCapture(e.pointerId);
+          simCanvas.style.cursor = "grabbing";
+        }
+      });
+
+      simCanvas.addEventListener("pointermove", (e) => {
+        const pt = getCanvasCoords(e);
+
+        if (state.draggingBlock) {
+          const yRopeMax = getYRopeMax(state.volumeMl);
+          const pointerCm = (geom.beakerBottomY - pt.y) / geom.pxPerCm;
+          const targetBottomCm = Math.max(0, Math.min(yRopeMax, pointerCm + state.dragOffsetCm));
+          state.posPct = (1 - targetBottomCm / yRopeMax) * 100;
+          sliderPos.value = String(state.posPct);
+          updateAll();
+          return;
+        }
+
+        const overBlock = isInside(pt, geom.blockRect, 8);
+        const overTare = isInside(pt, geom.tareBtnRect, 2);
+        if (overBlock !== state.hoverBlock || overTare !== state.hoverTare) {
+          state.hoverBlock = overBlock;
+          state.hoverTare = overTare;
+          simCanvas.style.cursor = overBlock ? "grab" : overTare ? "pointer" : "default";
+          updateAll();
+        }
+      });
+
+      function stopDrag(e) {
+        if (state.draggingBlock) {
+          state.draggingBlock = false;
+          if (e && e.pointerId !== undefined && simCanvas.hasPointerCapture(e.pointerId)) {
+            simCanvas.releasePointerCapture(e.pointerId);
+          }
+          simCanvas.style.cursor = state.hoverBlock ? "grab" : "default";
+          updateAll();
+        }
+      }
+
+      simCanvas.addEventListener("pointerup", stopDrag);
+      simCanvas.addEventListener("pointercancel", stopDrag);
+
+      // Theorie modaal venster
+      btnTheory.addEventListener("click", () => {
+        theoryModal.classList.remove("hidden");
+      });
+
+      btnCloseModal.addEventListener("click", () => {
+        theoryModal.classList.add("hidden");
+      });
+
+      theoryModal.addEventListener("click", (e) => {
+        if (e.target === theoryModal) {
+          theoryModal.classList.add("hidden");
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !theoryModal.classList.contains("hidden")) {
+          theoryModal.classList.add("hidden");
+        }
+      });
+
+      // Volledig scherm
+      btnFullscreen.addEventListener("click", () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      document.addEventListener("fullscreenchange", () => {
+        btnFullscreen.textContent = document.fullscreenElement ? "Verlaat volledig scherm" : "Volledig scherm";
+        updateAll();
+      });
+
+      // Reset
+      btnReset.addEventListener("click", () => {
+        state.liquidId = "water";
+        state.materialId = "aluminium";
+        state.volumeMl = 400;
+        state.posPct = 0;
+        state.tareKg = 0;
+        sliderVolume.value = "400";
+        sliderPos.value = "0";
+        updateChoiceActiveStates();
+        updateAll();
+      });
+
+      /* =========================================================
+         12. INITIALISATIE & RESIZE OBSERVER
+         ========================================================= */
+      buildChoiceButtons();
+
+      const ro = new ResizeObserver(() => {
+        updateAll();
+      });
+      ro.observe(simWrapper);
+      ro.observe(fbdWrapper);
+
+      updateAll();
+    });
+  </script>
+</body>
+</html>
