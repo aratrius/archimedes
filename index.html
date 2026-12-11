@@ -21,7 +21,7 @@
       --fa: #2563eb;
       --fnet: #7c3aed;
       --ft: #16a34a;
-      --fn: #ea580c;
+      --fn: #16a34a;
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
       --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
       --radius: 12px;
@@ -544,6 +544,19 @@
       border-radius: 6px;
     }
 
+    .fbd-split-btn {
+      align-self: center;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 6px;
+      padding: 0.4rem 0.7rem;
+      font: 600 0.82rem -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      cursor: pointer;
+    }
+    .fbd-split-btn:hover { background: var(--primary-soft); border-color: #93c5fd; }
+    .fbd-split-btn[aria-pressed="true"] { background: var(--primary-soft); color: #1e40af; border-color: #93c5fd; }
+
     .fbd-mags {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -782,7 +795,7 @@
               <div class="divider"></div>
               <div class="val-row fnet">
                 <span class="val-label"><span class="dot" style="background:var(--fnet)"></span>Nettokracht <span class="math-var">F</span><sub>netto</sub></span>
-                <span class="val-num" id="outFnet">10,59 N (omlaag)</span>
+                <span class="val-num" id="outFnet">0,00 N (evenwicht)</span>
               </div>
             </div>
           </div>
@@ -833,15 +846,11 @@
         </div>
         <div class="fbd-footer">
           <div class="status-badge" id="statusBadge">Hangt boven vloeistof</div>
-          <div class="fbd-eq">
-            <span class="vec" style="color:var(--fnet)">F</span><sub>netto</sub> =
-            <span class="vec" style="color:var(--fz)">F</span><sub>z</sub> +
-            <span class="vec" style="color:var(--fa)">F</span><sub>A</sub>
-          </div>
+          <button type="button" class="fbd-split-btn" id="btnFbdSplit" aria-pressed="false">Splits aangrijpingspunten</button>
           <div class="fbd-mags">
             <div class="fbd-mag-item" style="color:var(--fz)"><span class="math-var">F</span><sub>z</sub> = <span id="fbdFz">10,59</span> N</div>
             <div class="fbd-mag-item" style="color:var(--fa)"><span class="math-var">F</span><sub>A</sub> = <span id="fbdFa">0,00</span> N</div>
-            <div class="fbd-mag-item" style="color:var(--fnet)"><span class="math-var">F</span><sub>netto</sub> = <span id="fbdFnet">10,59</span> N</div>
+            <div class="fbd-mag-item" style="color:var(--ft)" id="fbdThirdMag"><span class="math-var">F</span><sub>S</sub> = <span id="fbdFthird">10,59</span> N</div>
           </div>
         </div>
       </section>
@@ -866,10 +875,6 @@
             <strong>Zwaartekracht:</strong>
             <span class="math-var" style="color:var(--fz)">F</span><sub>z</sub> = <span class="math-var">m</span><sub>blok</sub> &middot; <span class="math-var">g</span> = <span class="math-var">&rho;</span><sub>blok</sub> &middot; <span class="math-var">V</span><sub>blok</sub> &middot; <span class="math-var">g</span>
             (verticaal omlaag)
-          </div>
-          <div>
-            <strong>Nettokracht op het blok (zonder touw/bodem):</strong>
-            <span class="vec" style="color:var(--fnet)">F</span><sub>netto</sub> = <span class="vec" style="color:var(--fz)">F</span><sub>z</sub> + <span class="vec" style="color:var(--fa)">F</span><sub>A</sub>
           </div>
         </div>
 
@@ -1004,7 +1009,8 @@
         draggingBlock: false,
         dragOffsetCm: 0,
         hoverBlock: false,
-        hoverTare: false
+        hoverTare: false,
+        fbdSplit: false
       };
 
       const geom = {
@@ -1051,7 +1057,9 @@
       const statusBadge = document.getElementById("statusBadge");
       const fbdFz = document.getElementById("fbdFz");
       const fbdFa = document.getElementById("fbdFa");
-      const fbdFnet = document.getElementById("fbdFnet");
+      const fbdFthird = document.getElementById("fbdFthird");
+      const fbdThirdMag = document.getElementById("fbdThirdMag");
+      const btnFbdSplit = document.getElementById("btnFbdSplit");
 
       const theoryModal = document.getElementById("theoryModal");
       const btnTheory = document.getElementById("btnTheory");
@@ -1741,7 +1749,25 @@
           align: "left"
         });
 
-        // Archimedeskracht vector F⃗_A (blauw, omhoog)
+        // Spankracht F⃗_S of normaalkracht F⃗_N (groen, omhoog); achter F⃗_A tekenen.
+        const supportForce = phys.onBottom ? phys.Fn : (phys.ropeSlack ? 0 : phys.Ft);
+        const supportSymbol = phys.onBottom ? "N" : "S";
+        if (supportForce > 0.005) {
+          const supportLen = supportForce * pxPerN;
+          drawArrow(simCtx, beakerCenterX, blockCenterY, beakerCenterX, blockCenterY - supportLen, "#16a34a", 3.8);
+          drawMathLabel(simCtx, {
+            symbol: "F",
+            sub: supportSymbol,
+            isVector: true,
+            x: beakerCenterX + 14,
+            y: Math.max(topMargin + 22, blockCenterY - supportLen + 8),
+            color: "#16a34a",
+            size: 17,
+            align: "left"
+          });
+        }
+
+        // Archimedeskracht vector F⃗_A (blauw, omhoog), boven de groene vector tekenen.
         if (phys.Fa > 0.005) {
           const faLen = phys.Fa * pxPerN;
           drawArrow(simCtx, beakerCenterX, blockCenterY, beakerCenterX, blockCenterY - faLen, "#2563eb", 3.8);
@@ -1785,102 +1811,56 @@
         fbdCtx.save();
         fbdCtx.scale(dpr, dpr);
         fbdCtx.clearRect(0, 0, W, H);
-
-        // Vast achtergrondraster (zelfde vakjesgrootte als laboratoriumopstelling)
         drawGrid(fbdCtx, W, H, scaleInfo.GRID_PX);
 
-        const midX = W * 0.5;
-        fbdCtx.save();
-        fbdCtx.strokeStyle = "#cbd5e1";
-        fbdCtx.lineWidth = 1.6;
-        fbdCtx.setLineDash([6, 5]);
-        fbdCtx.beginPath();
-        fbdCtx.moveTo(midX, 34);
-        fbdCtx.lineTo(midX, H - 14);
-        fbdCtx.stroke();
-        fbdCtx.restore();
-
-        // Kolomtitels
-        fbdCtx.fillStyle = "#334155";
-        fbdCtx.font = "700 14px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
-        fbdCtx.textAlign = "center";
-        fbdCtx.fillText("Krachten", midX / 2, 22);
-        fbdCtx.fillText("Nettokracht", midX + (W - midX) / 2, 22);
-
-        const leftX = midX / 2;
-        const rightX = midX + (W - midX) / 2;
-        const centerY = H * 0.52;
+        const supportForce = phys.onBottom ? phys.Fn : (phys.ropeSlack ? 0 : phys.Ft);
+        const supportSymbol = phys.onBottom ? "N" : "S";
+        // Tekenvolgorde: FS/FN eerst (achter FA), daarna FA en tenslotte Fz.
+        const forces = [
+          { symbol: supportSymbol, value: supportForce, color: "#16a34a", direction: -1, originIndex: 2 },
+          { symbol: "A", value: phys.Fa, color: "#2563eb", direction: -1, originIndex: 1 },
+          { symbol: "z", value: phys.Fz, color: "#dc2626", direction: 1, originIndex: 0 }
+        ];
         const pxPerN = scaleInfo.pxPerN;
+        const centerY = H * 0.53;
+        const splitOrigins = [W * 0.19, W * 0.50, W * 0.81];
+        const origins = state.fbdSplit ? splitOrigins : [W * 0.50, W * 0.50, W * 0.50];
 
-        // --- LINKERHELFT: F⃗_z en F⃗_A ---
-        const fzLen = phys.Fz * pxPerN;
-        drawArrow(fbdCtx, leftX, centerY, leftX, centerY + fzLen, "#dc2626", 3.8);
-        drawMathLabel(fbdCtx, {
-          symbol: "F",
-          sub: "z",
-          isVector: true,
-          x: leftX + 12,
-          y: Math.min(H - 22, centerY + fzLen - 6),
-          color: "#dc2626",
-          size: 17,
-          align: "left"
+        // Eén gemeenschappelijk aangrijpingspunt bij de start; knop splitst naar drie punten.
+        forces.forEach((force, i) => {
+          const x = origins[force.originIndex];
+          const length = force.value * pxPerN;
+          if (force.value > 0.005) {
+            const tipY = centerY + force.direction * length;
+            drawArrow(fbdCtx, x, centerY, x, tipY, force.color, 3.8);
+            drawMathLabel(fbdCtx, {
+              symbol: "F",
+              sub: force.symbol,
+              isVector: true,
+              x: force.symbol === "A" ? x - 13 : x + 13,
+              y: force.direction < 0 ? Math.max(42, tipY + 8) : Math.min(H - 22, tipY - 6),
+              color: force.color,
+              size: 17,
+              align: force.symbol === "A" ? "right" : "left"
+            });
+          } else {
+            drawMathLabel(fbdCtx, {
+              symbol: "F",
+              sub: force.symbol,
+              isVector: true,
+              suffix: " = 0 N",
+              x: x + 12,
+              y: centerY - 10,
+              color: force.color,
+              size: 15,
+              align: "left"
+            });
+          }
+          fbdCtx.fillStyle = "#0f172a";
+          fbdCtx.beginPath();
+          fbdCtx.arc(x, centerY, 4.5, 0, Math.PI * 2);
+          fbdCtx.fill();
         });
-
-        if (phys.Fa > 0.005) {
-          const faLen = phys.Fa * pxPerN;
-          drawArrow(fbdCtx, leftX, centerY, leftX, centerY - faLen, "#2563eb", 3.8);
-          drawMathLabel(fbdCtx, {
-            symbol: "F",
-            sub: "A",
-            isVector: true,
-            x: leftX - 12,
-            y: Math.max(46, centerY - faLen + 8),
-            color: "#2563eb",
-            size: 17,
-            align: "right"
-          });
-        }
-
-        fbdCtx.fillStyle = "#0f172a";
-        fbdCtx.beginPath();
-        fbdCtx.arc(leftX, centerY, 4.5, 0, Math.PI * 2);
-        fbdCtx.fill();
-
-        // --- RECHTERHELFT: F⃗_netto ---
-        const fnetMag = Math.abs(phys.Fnet);
-        if (fnetMag > 0.01) {
-          const dir = phys.Fnet > 0 ? 1 : -1;
-          const fnetLen = fnetMag * pxPerN;
-          const tipY = centerY + dir * fnetLen;
-          drawArrow(fbdCtx, rightX, centerY, rightX, tipY, "#7c3aed", 4.2);
-          drawMathLabel(fbdCtx, {
-            symbol: "F",
-            sub: "netto",
-            isVector: true,
-            x: rightX + 12,
-            y: dir > 0 ? Math.min(H - 22, tipY - 6) : Math.max(46, tipY + 8),
-            color: "#7c3aed",
-            size: 17,
-            align: "left"
-          });
-        } else {
-          drawMathLabel(fbdCtx, {
-            symbol: "F",
-            sub: "netto",
-            isVector: true,
-            suffix: " = 0 N",
-            x: rightX,
-            y: centerY - 18,
-            color: "#7c3aed",
-            size: 16,
-            align: "center"
-          });
-        }
-
-        fbdCtx.fillStyle = "#0f172a";
-        fbdCtx.beginPath();
-        fbdCtx.arc(rightX, centerY, 4.5, 0, Math.PI * 2);
-        fbdCtx.fill();
 
         fbdCtx.restore();
       }
@@ -1907,12 +1887,8 @@
         outFt.textContent = `${fmt(phys.Ft, 2)} N`;
         outFn.textContent = `${fmt(phys.Fn, 2)} N`;
 
-        if (Math.abs(phys.Fnet) <= 0.01) {
-          outFnet.textContent = "0,00 N (evenwicht)";
-        } else {
-          const dirText = phys.Fnet > 0 ? "omlaag" : "omhoog";
-          outFnet.textContent = `${fmt(Math.abs(phys.Fnet), 2)} N (${dirText})`;
-        }
+        // Het blok is in deze statische simulatie steeds in evenwicht.
+        outFnet.textContent = "0,00 N (evenwicht)";
 
         // Digitale balans
         outScaleM.textContent = `${fmt(phys.m_display * 1000, 1)} g`;
@@ -1935,7 +1911,12 @@
 
         fbdFz.textContent = fmt(phys.Fz, 2);
         fbdFa.textContent = fmt(phys.Fa, 2);
-        fbdFnet.textContent = Math.abs(phys.Fnet) <= 0.01 ? "0,00" : fmt(Math.abs(phys.Fnet), 2);
+        const supportForce = phys.onBottom ? phys.Fn : (phys.ropeSlack ? 0 : phys.Ft);
+        fbdThirdMag.style.color = phys.onBottom ? "var(--fn)" : "var(--ft)";
+        fbdThirdMag.querySelector("sub").textContent = phys.onBottom ? "N" : "S";
+        fbdFthird.textContent = fmt(supportForce, 2);
+        btnFbdSplit.textContent = state.fbdSplit ? "Voeg aangrijpingspunten samen" : "Splits aangrijpingspunten";
+        btnFbdSplit.setAttribute("aria-pressed", state.fbdSplit ? "true" : "false");
 
         renderSim(phys, scaleInfo);
         renderFBD(phys, scaleInfo);
@@ -2080,6 +2061,12 @@
         if (e.key === "Escape" && !theoryModal.classList.contains("hidden")) {
           theoryModal.classList.add("hidden");
         }
+      });
+
+      // Free Body Diagram: gemeenschappelijk of gesplitste aangrijpingspunten.
+      btnFbdSplit.addEventListener("click", () => {
+        state.fbdSplit = !state.fbdSplit;
+        updateAll();
       });
 
       // Volledig scherm
